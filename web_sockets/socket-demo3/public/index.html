@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <h1>Welcome to Chatting App</h1>
+    <form id="submit">
+      <input type="text" placeholder="Type your message" id="message" />
+      <button type="submit" id="sub">Send</button>
+    </form>
+    <ul id="messages"></ul> <!-- For displaying messages -->
+  </body>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+
+    const formHandler = (e) => {
+      e.preventDefault();
+      let message = document.getElementById("message").value.trim();
+      
+      // Ensure message is not empty before emitting
+      if (message) {
+        socket.emit("message from client", message); // Emit message to server
+        console.log("Message sent: " + message);
+        
+        // Optionally, you could display the sent message immediately
+        const li = document.createElement("li");
+        li.textContent = `You: ${message}`;
+        document.getElementById("messages").appendChild(li);
+        
+        document.getElementById("message").value = ""; // Clear input after sending
+      }
+    };
+
+    socket.on("from server", (response) => {
+      console.log("Response from server:", response);
+      
+      // Display the message from the server in the list
+      const li = document.createElement("li");
+      li.textContent = `Server: ${response}`;
+      document.getElementById("messages").appendChild(li);
+    });
+
+    // Attach form submission event listener
+    document.getElementById("submit").addEventListener("submit", formHandler);
+  </script>
+</html>

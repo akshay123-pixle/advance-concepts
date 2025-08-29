@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chat Application</title>
+  </head>
+  <body>
+    <h1>Welcome to Chat Application</h1>
+
+    <div>
+      <input type="text" id="roomInput" placeholder="Enter room name" />
+      <button id="joinRoomBtn">Join Room</button>
+      <button id="leaveRoomBtn">Leave Room</button>
+    </div>
+
+    <div>
+      <input type="text" id="messageInput" placeholder="Enter your message" />
+      <button id="sendMessageBtn">Send Message</button>
+    </div>
+
+    <div id="messages"></div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      const socket = io();
+
+      const roomInput = document.getElementById("roomInput");
+      const joinRoomBtn = document.getElementById("joinRoomBtn");
+      const leaveRoomBtn = document.getElementById("leaveRoomBtn");
+      const messageInput = document.getElementById("messageInput");
+      const sendMessageBtn = document.getElementById("sendMessageBtn");
+      const messagesDiv = document.getElementById("messages");
+
+      // Join a room
+      joinRoomBtn.addEventListener("click", () => {
+        const roomName = roomInput.value;
+        if (roomName) {
+          socket.emit("joinRoom", roomName);
+        }
+      });
+
+      // Leave a room
+      leaveRoomBtn.addEventListener("click", () => {
+        const roomName = roomInput.value;
+        if (roomName) {
+          socket.emit("leaveRoom", roomName);
+        }
+      });
+
+      // Send a message to the room
+      sendMessageBtn.addEventListener("click", () => {
+        const roomName = roomInput.value;
+        const message = messageInput.value;
+        if (roomName && message) {
+          socket.emit("sendMessage", { roomName, message });
+          messageInput.value = ""; // Clear the input
+        }
+      });
+
+      // Listen for messages in the room
+      socket.on("newMessage", (data) => {
+        const messageElement = document.createElement("div");
+        messageElement.textContent = `${data.sender}: ${data.message}`;
+        messagesDiv.appendChild(messageElement);
+      });
+
+      // Listen for room join confirmation
+      socket.on("roomJoined", (message) => {
+        console.log(message);
+      });
+
+      // Listen for room leave confirmation
+      socket.on("roomLeft", (message) => {
+        console.log(message);
+      });
+    </script>
+  </body>
+</html>

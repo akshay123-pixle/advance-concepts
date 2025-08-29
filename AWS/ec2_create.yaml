@@ -1,0 +1,11 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Resources:
+  MyEC2Instance:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: ami-05fcfb9614772f051  # Make sure this AMI exists in your region
+      InstanceType: t2.micro
+      KeyName: codeformation_practice         # Replace with your actual Key Pair
+      Tags:
+        - Key: Name
+          Value: myec2instance

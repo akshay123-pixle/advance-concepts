@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <h1>Welcome to the Chat App</h1>
+    <ul id="msg"></ul>
+    <form id="submit">
+      <input placeholder="Please enter your message" type="text" id="message" />
+      <button type="submit">Send</button>
+    </form>
+    <script src="/socket.io/socket.io.js"></script>
+
+    <script>
+      const socket = io();
+
+      const formHandler = (e) => {
+        e.preventDefault();
+        let message = document.getElementById("message").value.trim(); // Get the message and remove whitespace
+        if (message) {  // Check if message is not empty
+          console.log("Message sent: " + message);
+          socket.emit("message from client", message);  // Emit the correct event name
+          document.getElementById("message").value = ""; // Clear input field after sending
+        } else {
+          console.log("Cannot send empty message");
+        }
+      };
+
+      socket.on("response from server", (response) => {
+        let li = document.createElement("li");
+        li.textContent = response;
+        console.log("response received from server",response);
+        
+        document.getElementById("msg").appendChild(li);
+      });
+
+      // Attach event listener for form submission
+      document.getElementById("submit").addEventListener("submit", formHandler);
+    </script>
+  </body>
+</html>
